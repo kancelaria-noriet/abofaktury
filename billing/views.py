@@ -15,6 +15,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 from weasyprint import HTML
 
@@ -119,6 +120,9 @@ def _report_pdf(request, client, result):
     return HTML(string=html, base_url=request.build_absolute_uri('/')).write_pdf()
 
 
+# never_cache: the URL ends in .pdf, so a CDN in front of the app caches it by default and then serves
+# it to anyone, without a login. "private, no-store" stops every shared cache.
+@never_cache
 def report_pdf(request, month, key):
     month = _parse_month(month)
     client = get_object_or_404(Client, key=key)

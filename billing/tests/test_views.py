@@ -152,6 +152,12 @@ class ViewTests(FakeSheetMixin, TestCase):
         self.assertContains(response, 'Nie można odczytać arkusza')
         self.assertContains(response, 'brak identyfikatora arkusza (GOOGLE_SHEET_ID)')
 
+    def test_commit_in_the_header(self):
+        with override_settings(APP_COMMIT='e7b746b'):
+            self.assertContains(self.client.get(reverse('index'), follow=True), 'e7b746b</span>')
+        with override_settings(APP_COMMIT=''):
+            self.assertNotContains(self.client.get(reverse('index'), follow=True), 'wersja aplikacji')
+
     def test_unknown_client_is_404(self):
         response = self.client.get(reverse('report_pdf', args=['2026-10', 'nobody']))
         self.assertEqual(response.status_code, 404)
@@ -162,6 +168,8 @@ class ViewTests(FakeSheetMixin, TestCase):
         self.assertEqual(response['Content-Type'], 'application/pdf')
         self.assertIn('raport_alfa_2026-09.pdf', response['Content-Disposition'])
         self.assertTrue(response.content.startswith(b'%PDF'))
+        self.assertIn('private', response['Cache-Control'])
+        self.assertIn('no-store', response['Cache-Control'])
 
     def test_report_has_hours_and_costs_with_totals(self):
         from billing.calc import Month

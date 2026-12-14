@@ -73,6 +73,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'billing.context_processors.app_commit',
             ],
         },
     },
@@ -217,6 +218,8 @@ BUGSINK_DSN = os.environ.get('BUGSINK_DSN', '')
 BUGSINK_RELEASE = os.environ.get('SOURCE_COMMIT', '')
 if BUGSINK_RELEASE in ('', 'HEAD'):
     BUGSINK_RELEASE = None
+# The short commit SHA in the page header, so the operator can see which version runs. Empty if unknown.
+APP_COMMIT = (BUGSINK_RELEASE or '')[:7]
 
 
 def _scrub_event(event, hint):

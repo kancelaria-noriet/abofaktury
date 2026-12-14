@@ -8,7 +8,8 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="{% url 'index' %}">abofaktury</a>
+    <span><a class="brand" href="{% url 'index' %}">abofaktury</a>{% if app_commit %}
+      <span class="muted small" title="wersja aplikacji (commit)">{{ app_commit }}</span>{% endif %}</span>
     <nav>
       <a href="{% url 'index' %}">Rozliczenia</a>
       <a href="{% url 'admin:billing_client_changelist' %}">Konfiguracja klientów</a>
