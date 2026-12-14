@@ -131,8 +131,17 @@ class Result:
 
     @property
     def hour_entries(self):
-        """The entries of the hours report: all except the costs (those are invoice lines)."""
+        """The hours section of the report: all entries except the costs."""
         return [entry for entry in self.entries if not entry.cost]
+
+    @property
+    def cost_entries(self):
+        """The costs section of the report: the KOSZT and KZP entries (net amounts)."""
+        return [entry for entry in self.entries if entry.cost]
+
+    @property
+    def cost_total(self):
+        return sum((entry.expense for entry in self.cost_entries if entry.expense is not None), Decimal('0.00'))
 
     @property
     def period_hours(self):

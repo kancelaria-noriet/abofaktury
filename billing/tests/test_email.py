@@ -249,12 +249,13 @@ class EmailBatchTests(GmailFileMixin, FakeSheetMixin, CredentialsMixin, DjangoTe
     @override_settings(EMAIL_TEST_RECIPIENT='tester@example.com')
     def test_no_report_when_turned_off_or_empty(self):
         Client.objects.filter(key='beta').update(send_hour_reports=False)
-        self.tabs = {**TABS, 'Delta_2026': make_tab({10: [('opłata sądowa', None, 100)]})}   # only a cost
+        self.tabs = {**TABS, 'Delta_2026': make_tab({}), 'Alfa_2026': make_tab({10: [('opłata', None, 100)]})}
         page, rows = self.preview()
         self.assertEqual((rows['beta'].report_filename, rows['beta'].no_report),
                          (None, 'raporty wyłączone w konfiguracji klienta'))
         self.assertEqual((rows['delta'].report_filename, rows['delta'].no_report), (None, 'raport jest pusty'))
         self.assertIsNotNone(rows['gamma'].report_filename)
+        self.assertIsNotNone(rows['alfa'].report_filename)   # only a cost: the report is not empty
         self.assertContains(page, 'bez raportu: raport jest pusty')
         self.send(['beta', 'gamma', 'delta'])
         # All three go to the test address: only Gamma's email has the report.

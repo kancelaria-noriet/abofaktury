@@ -12,6 +12,8 @@
     .hours { width: 28mm; text-align: right; white-space: nowrap; }
     tr { page-break-inside: avoid; }
     .total td { font-weight: bold; }
+    h2 { font-size: 10pt; margin: 8mm 0 2mm; }
+    .amount { width: 34mm; text-align: right; white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -37,5 +39,29 @@
       </tr>
     </tbody>
   </table>
+
+  {% if result.cost_entries %}
+  <h2>KOSZTY</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>{{ result.work_month.label|upper }}</th>
+        <th class="amount">KWOTA NETTO</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for entry in result.cost_entries %}
+      <tr>
+        <td>{{ entry.description }}</td>
+        <td class="amount">{% if entry.expense is not None %}{{ entry.expense|floatformat:"2g" }} zł{% endif %}</td>
+      </tr>
+      {% endfor %}
+      <tr class="total">
+        <td>Razem</td>
+        <td class="amount">{{ result.cost_total|floatformat:"2g" }} zł</td>
+      </tr>
+    </tbody>
+  </table>
+  {% endif %}
 </body>
 </html>

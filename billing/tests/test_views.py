@@ -163,7 +163,7 @@ class ViewTests(FakeSheetMixin, TestCase):
         self.assertIn('raport_alfa_2026-09.pdf', response['Content-Disposition'])
         self.assertTrue(response.content.startswith(b'%PDF'))
 
-    def test_report_has_only_hours_and_a_total(self):
+    def test_report_has_hours_and_costs_with_totals(self):
         from billing.calc import Month
         from billing.models import Client
         from billing.views import _results
@@ -174,9 +174,15 @@ class ViewTests(FakeSheetMixin, TestCase):
             return render_to_string('billing/report_pdf.html', {'client': client, 'result': result})
 
         beta = report('beta')   # "wniosek o uzasadnienie": 1 h and a cost of 100 zł in one row
-        self.assertIn('wniosek o uzasadnienie', beta)
-        self.assertNotIn('zł', beta)
-        self.assertRegex(beta, r'Razem</td>\s*<td class="hours">5</td>')
+        hours, costs = beta.split('KOSZTY')
+        self.assertIn('wniosek o uzasadnienie', hours)
+        self.assertNotIn('zł', hours)
+        self.assertRegex(hours, r'Razem</td>\s*<td class="hours">5</td>')
+        self.assertRegex(costs, r'wniosek o uzasadnienie</td>\s*<td class="amount">100,00 zł</td>')
+        self.assertRegex(costs, r'Razem</td>\s*<td class="amount">100,00 zł</td>')
         gamma = report('gamma')   # a KZP row is a cost
-        self.assertNotIn('KZP', gamma)
-        self.assertRegex(gamma, r'Razem</td>\s*<td class="hours">21</td>')
+        hours, costs = gamma.split('KOSZTY')
+        self.assertNotIn('KZP', hours)
+        self.assertRegex(hours, r'Razem</td>\s*<td class="hours">21</td>')
+        self.assertIn('KZP Kowalski', costs)
+        self.assertNotIn('KOSZTY', report('alfa'))   # no costs: no section

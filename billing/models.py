@@ -65,7 +65,7 @@ class Client(models.Model):
         'wysyłaj raporty godzin w PDF',
         default=True,
         help_text='Bez zaznaczenia e-mail z fakturą nigdy nie ma raportu godzin. '
-                  'Pusty raport (brak godzin w miesiącu) nie jest wysyłany nigdy.',
+                  'Pusty raport (brak godzin i kosztów w miesiącu) nie jest wysyłany nigdy.',
     )
     active = models.BooleanField('aktywny', default=True)
 

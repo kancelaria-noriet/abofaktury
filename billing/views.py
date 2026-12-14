@@ -501,7 +501,7 @@ class EmailRow:
         # The hours report goes with the invoice only if the client wants it and it has rows.
         if not client.send_hour_reports:
             self.report_filename, self.no_report = None, 'raporty wyłączone w konfiguracji klienta'
-        elif not result.hour_entries:
+        elif not result.hour_entries and not result.cost_entries:
             self.report_filename, self.no_report = None, 'raport jest pusty'
         else:
             self.report_filename, self.no_report = mailing.report_filename(result.work_month), None
